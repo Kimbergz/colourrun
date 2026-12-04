@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semak pendaftaran · ASPer Colour Run 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+  main { max-width: 760px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 24px; }
+  h1 { font-size: 64px; margin: 0; }
+  form { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+  @media (max-width: 620px) { form { grid-template-columns: 1fr; } h1 { font-size: 46px; } }
+  .result { border: 2px solid var(--navy); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .result h2 { margin: 0; font-size: 44px; }
+</style>
+</head>
+<body>
+<main>
+  <a href="../">← Kembali ke laman utama</a>
+  <h1 class="display">Semak pendaftaran</h1>
+  <form id="f">
+    <label class="field">No. pendaftaran<input name="ref" placeholder="WWA-0128" required autocapitalize="characters"></label>
+    <label class="field">4 digit terakhir IC / pasport<input name="last4" inputmode="numeric" maxlength="4" required></label>
+    <button class="btn" type="submit" style="min-height: 48px">Semak</button>
+  </form>
+  <div class="error" id="err" role="alert"></div>
+  <div id="out" aria-live="polite"></div>
+</main>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/supabase.js"></script>
+<script src="../assets/js/api.js"></script>
+<script>
+(function () {
+  var API = window.WWA_API, C = window.WWA_CONFIG;
+  var LABEL = {
+    awaiting_payment: ['bad', 'Belum muat naik resit', 'Pendaftaran ini belum ada resit bayaran. Sila daftar semula di laman utama.'],
+    pending: ['pending', 'Menunggu pengesahan', 'Resit anda sudah diterima. AJK sedang menyemak bayaran; e-mel pengesahan akan dihantar sebaik sahaja disahkan.'],
+    approved: ['ok', 'Disahkan', 'Pendaftaran anda disahkan. Ambil kit larian pada Sabtu, 16 Januari 2027, 7.00 pagi. Bawa IC dan no. pendaftaran.'],
+    rejected: ['bad', 'Bayaran tidak dapat disahkan', 'Sila hubungi ' + C.CONTACT_NAME + ' di ' + C.CONTACT_PHONE + ' (WhatsApp).']
+  };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var q = new URLSearchParams(location.search); if (q.get('ref')) document.querySelector('[name=ref]').value = q.get('ref');
+  document.getElementById('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, err = document.getElementById('err'), out = document.getElementById('out');
+    err.textContent = ''; out.innerHTML = '';
+    API.checkStatus(f.ref.value.trim(), f.last4.value.trim()).then(function (r) {
+      if (!r) { err.textContent = 'Tiada padanan. Semak no. pendaftaran dan 4 digit terakhir IC orang yang mendaftar.'; return; }
+      var L = LABEL[r.status] || LABEL.pending;
+      out.innerHTML = '<div class="result"><div class="status ' + L[0] + '">' + esc(L[1]) + '</div>' +
+        '<h2 class="display">' + esc(r.ref) + '</h2>' +
+        '<div>' + (r.package === 'group' ? 'Pra-daftar kumpulan · 5 orang' : 'Pendaftaran biasa · 1 orang') + ' · RM' + esc(r.amount) + '</div>' +
+        '<div>' + (r.people || []).map(function (p) { return esc(p.name) + ' (' + esc(p.size) + ')'; }).join('<br>') + '</div>' +
+        '<p style="margin:0">' + esc(L[2]) + (r.status === 'rejected' && r.reject_reason ? '<br><b>Sebab:</b> ' + esc(r.reject_reason) : '') + '</p></div>';
+    }).catch(function (x) { err.textContent = API.friendly(x); });
+  });
+})();
+</script>
+</body>
+</html>

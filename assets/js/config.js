@@ -1,0 +1,25 @@
+// =============================================================
+//  Settings you fill in. Nothing else needs editing.
+// =============================================================
+window.WWA_CONFIG = {
+  // From Supabase → Project Settings → API. Leave both empty to run in demo mode
+  // (everything saves in your own browser only, for testing the look and flow).
+  SUPABASE_URL: '',
+  SUPABASE_ANON_KEY: '',   // the "anon" / "publishable" key. NEVER put the service_role / secret key here.
+
+  // Payment details shown on the payment step. Replace the QR file at assets/img/duitnow-qr.png.
+  QR_IMAGE: 'assets/img/duitnow-qr.png',
+  ACCOUNT_NAME: '[Nama akaun persatuan]',
+  BANK: '[Bank]',
+  ACCOUNT_NO: '[No. akaun]',
+
+  // Contact for questions
+  CONTACT_NAME: 'Wong Yu Wei',
+  CONTACT_PHONE: '011-7279 5230',
+  CONTACT_WA: '601172795230',
+
+  // Event
+  EVENT_DATE_ISO: '2027-01-16T07:00:00+08:00',
+  VENUE: '[KIV]',
+  SITE_URL: 'https://kimbergz.github.io/colourrun/'
+};

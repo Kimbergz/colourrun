@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>WWA Admin · ASPer Colour Run 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- Login -->
+<section id="login" class="auth" hidden>
+  <form class="auth-card" id="loginForm">
+    <img src="../assets/img/hicom.webp" alt="HiCom ASPer22" style="height: 44px; align-self: flex-start">
+    <h1 class="display">WWA Admin</h1>
+    <label class="field">E-mel pelajar<input name="email" type="email" autocomplete="username" placeholder="AS26xxxx@student.upm.edu.my" required></label>
+    <label class="field">Kata laluan<input name="password" type="password" autocomplete="current-password" required></label>
+    <div class="error" id="loginErr" role="alert"></div>
+    <button class="btn" type="submit">Log masuk</button>
+    <p class="hint">Hanya AJK yang disenaraikan boleh masuk. Lupa kata laluan? Minta Hakimi set semula.</p>
+  </form>
+</section>
+
+<!-- First login: change password -->
+<section id="changePw" class="auth" hidden>
+  <form class="auth-card" id="pwForm">
+    <h1 class="display">Tukar kata laluan</h1>
+    <p style="margin: 0">Ini kali pertama anda log masuk. Pilih kata laluan baharu (sekurang-kurangnya 8 aksara) sebelum meneruskan.</p>
+    <label class="field">Kata laluan baharu<input name="pw1" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label class="field">Ulang kata laluan baharu<input name="pw2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <div class="error" id="pwErr" role="alert"></div>
+    <button class="btn" type="submit">Simpan &amp; teruskan</button>
+  </form>
+</section>
+
+<section id="denied" class="auth" hidden>
+  <div class="auth-card">
+    <h1 class="display">Akses tidak dibenarkan</h1>
+    <p>Akaun ini bukan dalam senarai AJK admin.</p>
+    <button class="btn" type="button" data-logout>Log keluar</button>
+  </div>
+</section>
+
+<!-- App -->
+<div id="app" hidden>
+  <header class="abar">
+    <div class="abar-in">
+      <div class="atitle">WWA ADMIN</div>
+      <nav class="atabs" role="tablist">
+        <button type="button" role="tab" data-tab="queue">Semak resit (<span id="qCount">0</span>)</button>
+        <button type="button" role="tab" data-tab="all">Semua pendaftaran</button>
+        <button type="button" role="tab" data-tab="sizes">Saiz baju</button>
+        <button type="button" role="tab" data-tab="day">Hari larian</button>
+      </nav>
+      <div class="auser"><span id="who"></span><button type="button" class="linkbtn" data-logout>Log keluar</button></div>
+    </div>
+  </header>
+
+  <div class="awrap">
+    <div class="totals" id="totals"></div>
+
+    <!-- Queue -->
+    <section data-panel="queue">
+      <div id="qItem" class="queue" hidden>
+        <div class="q-left">
+          <div class="q-meta"><span id="qUploaded"></span><a id="qOpen" href="#" target="_blank" rel="noopener">Buka saiz penuh</a></div>
+          <div class="q-receipt" id="qReceipt"></div>
+        </div>
+        <div class="q-right">
+          <div style="font-size: 14px; font-weight: 700"><span id="qPos"></span> daripada <span id="qTotal"></span> dalam barisan</div>
+          <div class="q-ref" id="qRef"></div>
+          <div class="q-match">
+            <div class="q-label">Mesti sama dengan penyata bank</div>
+            <div><span>Jumlah</span><b id="qAmt" style="font-size: 20px"></b></div>
+            <div><span>Rujukan</span><b id="qRef2" style="font-size: 20px"></b></div>
+            <div><span>Nama pendaftar</span><b id="qName"></b></div>
+          </div>
+          <div style="font-size: 15px"><b id="qPkg"></b><div id="qPeople" style="white-space: pre-line"></div><div id="qContact" style="font-size: 13px; color: #4A5280; margin-top: 6px"></div></div>
+          <div class="q-actions">
+            <button type="button" class="btn ok" id="qApprove">Sahkan</button>
+            <button type="button" class="btn bad" id="qReject">Tolak</button>
+          </div>
+          <div class="q-foot"><span>Sahkan hantar e-mel pengesahan. Tolak minta peserta hubungi AJK.</span><button type="button" class="linkbtn dark" id="qSkip">Langkau</button></div>
+          <div class="error" id="qErr" role="alert"></div>
+        </div>
+      </div>
+      <div id="qEmpty" class="empty" hidden><div class="display" style="font-size: 56px">Semua resit sudah disemak.</div><div>Resit baharu akan muncul di sini. Muat semula setiap minit.</div></div>
+      <div class="log"><div style="font-weight: 700">Baru disemak (sesi ini)</div><div id="log"></div></div>
+    </section>
+
+    <!-- All -->
+    <section data-panel="all" hidden>
+      <div class="toolbar">
+        <div class="seg" id="filters">
+          <button type="button" data-f="all" aria-pressed="true">Semua</button>
+          <button type="button" data-f="pending" aria-pressed="false">Menunggu</button>
+          <button type="button" data-f="approved" aria-pressed="false">Disahkan</button>
+          <button type="button" data-f="rejected" aria-pressed="false">Ditolak</button>
+          <button type="button" data-f="awaiting_payment" aria-pressed="false">Belum bayar</button>
+        </div>
+        <label class="field" style="flex-direction: row; align-items: center; gap: 8px">Cari<input id="search" type="search" placeholder="Nama, IC atau no. rujukan" style="width: 260px; height: 42px"></label>
+        <button type="button" class="btn btn-ghost" id="csv" style="min-height: 42px">Muat turun CSV</button>
+      </div>
+      <div class="tablewrap">
+        <table class="atable">
+          <thead><tr><th>Rujukan</th><th>Nama pendaftar</th><th>Pakej</th><th>Peserta (saiz)</th><th>Jumlah</th><th>Telefon</th><th>Status</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Sizes -->
+    <section data-panel="sizes" hidden>
+      <p style="margin: 20px 0 8px">Kiraan baju untuk peserta yang <b>disahkan</b> dan yang <b>menunggu pengesahan</b> (untuk tempahan pencetak).</p>
+      <table class="atable" style="max-width: 640px"><thead><tr><th>Saiz</th><th>Disahkan</th><th>Menunggu</th><th>Jumlah</th></tr></thead><tbody id="sizeRows"></tbody></table>
+    </section>
+
+    <!-- Race day -->
+    <section data-panel="day" hidden>
+      <div class="dayhead">
+        <div><b class="display" id="dCollected" style="font-size: 44px">0</b> / <span id="dTotal">0</span> kit diambil</div>
+        <div class="bar"><div id="dBar"></div></div>
+        <div><b class="display" id="dLeft" style="font-size: 30px">0</b> belum datang</div>
+      </div>
+      <div class="daygrid">
+        <div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
+          <label class="field">Cari nama, IC atau no. rujukan<input id="dSearch" type="search" style="height: 60px; font-size: 22px; border-width: 2px" autocomplete="off"></label>
+          <div id="dResults"></div>
+        </div>
+        <aside>
+          <div class="side-h">Baju yang tinggal di kaunter</div>
+          <div class="sizegrid" id="dSizes"></div>
+          <div class="side-h" style="margin-top: 22px">Baru diambil</div>
+          <div id="dRecent"></div>
+        </aside>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/supabase.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
