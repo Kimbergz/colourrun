@@ -19,7 +19,7 @@ window.WWA_CONFIG = {
   CONTACT_WA: '601172795230',
 
   // Event
-  EVENT_DATE_ISO: '2027-01-16T07:00:00+08:00',
-  VENUE: '[KIV]',
+  EVENT_DATE_ISO: '2027-04-03T07:00:00+08:00',
+  VENUE: 'Stadium UPM & laluan ke Kolej 14',
   SITE_URL: 'https://kimbergz.github.io/colourrun/'
 };

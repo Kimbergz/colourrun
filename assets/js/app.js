@@ -2,10 +2,12 @@
   var C = window.WWA_CONFIG, API = window.WWA_API;
   var SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
   var PK = {
-    single: { name: 'Pendaftaran biasa', total: 'RM40', note: '(1 orang)', label: 'Pendaftaran biasa · 1 orang · RM40' },
+    single: { name: 'Individu', total: 'RM40', note: '(1 orang)', label: 'Individu · 1 orang · RM40' },
+    group_normal: { name: 'Kumpulan 5 · Biasa', total: 'RM200', note: '(5 × RM40)', label: 'Kumpulan biasa · 5 orang · RM200' },
     group: { name: 'Pra-daftar · Kumpulan 5', total: 'RM175', note: '(5 × RM35)', label: 'Pra-daftar kumpulan · 5 orang · RM175' }
   };
   var state = { pkg: 'single', size: 'M', reg: null, form: null, groupOpen: true };
+  function isGroup(p) { return p === 'group' || p === 'group_normal'; }
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -61,7 +63,7 @@
     $$('.pkg').forEach(function (b) { var on = b.getAttribute('data-pkg') === pkg; b.setAttribute('aria-pressed', on); if (!b.disabled) b.querySelector('.cta').textContent = on ? 'Dipilih' : 'Pilih pakej ini'; });
     $('#pkgName').textContent = PK[pkg].name;
     $('#total').textContent = PK[pkg].total; $('#totalBtn').textContent = PK[pkg].total; $('#totalNote').textContent = PK[pkg].note;
-    mWrap.hidden = pkg !== 'group';
+    mWrap.hidden = !isGroup(pkg);
   }
   $$('.pkg').forEach(function (b) { b.addEventListener('click', function () { pick(b.getAttribute('data-pkg')); }); });
   var sz = $('#sizes');
@@ -84,9 +86,9 @@
     e.preventDefault();
     var f = e.target, err = $('#formError'); err.textContent = '';
     var people = [{ name: f.fullname.value.trim(), ic: f.ic.value.trim(), size: state.size }];
-    if (state.pkg === 'group') $$('.member', mWrap).forEach(function (r) { people.push({ name: $('.mname', r).value.trim(), ic: $('.mic', r).value.trim(), size: $('.msize', r).value }); });
+    if (isGroup(state.pkg)) $$('.member', mWrap).forEach(function (r) { people.push({ name: $('.mname', r).value.trim(), ic: $('.mic', r).value.trim(), size: $('.msize', r).value }); });
     var missing = people.some(function (p) { return !p.name || !p.ic; });
-    if (missing) { err.textContent = 'Sila isi nama dan no. IC/pasport untuk ' + (state.pkg === 'group' ? 'kelima-lima peserta.' : 'peserta.'); return; }
+    if (missing) { err.textContent = 'Sila isi nama dan no. IC/pasport untuk ' + (isGroup(state.pkg) ? 'kelima-lima peserta.' : 'peserta.'); return; }
     if (!f.phone.value.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim())) { err.textContent = 'Sila semak no. telefon dan e-mel.'; return; }
     if (!f.health.checked || !f.pdpa.checked) { err.textContent = 'Sila tandakan kedua-dua akuan sebelum meneruskan.'; return; }
     var btn = $('#submitBtn'); btn.disabled = true;
@@ -126,13 +128,13 @@
     var r = state.reg;
     $('#storyName').textContent = r.name; $('#dName').textContent = r.name; $('#dRef').textContent = r.ref;
     $('#dPkg').textContent = PK[r.pkg].label; $('#dSize').textContent = r.sizes.join(', '); $('#dEmail').textContent = r.email;
-    $('#waShare').href = 'https://wa.me/?text=' + encodeURIComponent('Saya dah daftar ASPer Colour Run 2027! Sabtu, 16 Januari 2027 · 3 km. Jom join: ' + C.SITE_URL);
+    $('#waShare').href = 'https://wa.me/?text=' + encodeURIComponent('Saya dah daftar ASPer Colour Run 2027! Sabtu, 3 April 2027 · 3 km. Jom join: ' + C.SITE_URL);
     show('doneOverlay');
   }
   $('#dlStory').addEventListener('click', function () { window.WWA_STORY.download(state.reg.name); });
   $('#addCal').addEventListener('click', function () {
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HiCom ASPer22//Colour Run//MS', 'BEGIN:VEVENT', 'UID:wwa2027@kimbergz.github.io',
-      'DTSTAMP:20261204T000000Z', 'DTSTART:20270115T230000Z', 'DTEND:20270116T030000Z', 'SUMMARY:ASPer Colour Run 2027',
+      'DTSTAMP:20261204T000000Z', 'DTSTART:20270402T230000Z', 'DTEND:20270403T030000Z', 'SUMMARY:ASPer Colour Run 2027',
       'DESCRIPTION:Ambil kit 7.00 pagi. Bawa IC dan no. pendaftaran ' + (state.reg ? state.reg.ref : '') + '.', 'LOCATION:' + C.VENUE, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'asper-colour-run-2027.ics'; a.click();
   });

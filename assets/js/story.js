@@ -14,7 +14,7 @@
       ctx.fillStyle = '#1A2766'; ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 5; ctx.strokeRect(50, 50, W - 100, H - 100);
       if (hicom) { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(100, 100, 250, 104); var h = 80, w = hicom.width * h / hicom.height; ctx.drawImage(hicom, 225 - w / 2, 112, w, h); }
-      ctx.fillStyle = '#FFFFFF'; ctx.font = '700 44px Archivo, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('16.01.2027', W - 100, 168);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '700 44px Archivo, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('03.04.2027', W - 100, 168);
       // arch
       var ax = 190, aw = W - 380, ay = 300, ah = 700, r0 = aw / 2;
       ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.moveTo(ax, ay + ah); ctx.lineTo(ax, ay + r0); ctx.arc(ax + r0, ay + r0, r0, Math.PI, 0); ctx.lineTo(ax + aw, ay + ah); ctx.closePath(); ctx.fill();

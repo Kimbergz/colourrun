@@ -9,7 +9,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function time(iso) { if (!iso) return ''; var d = new Date(iso); return d.toLocaleString('ms-MY', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); }
   function hm(iso) { return iso ? new Date(iso).toLocaleTimeString('ms-MY', { hour: 'numeric', minute: '2-digit' }) : ''; }
-  function pkgName(r) { return r.package === 'group' ? 'Pra-daftar kumpulan · 5 orang' : 'Pendaftaran biasa · 1 orang'; }
+  function pkgName(r) { return r.package === 'group' ? 'Pra-daftar kumpulan · 5 orang' : (r.package === 'group_normal' ? 'Kumpulan biasa · 5 orang' : 'Individu · 1 orang'); }
   function view(id) { ['login', 'changePw', 'denied', 'app'].forEach(function (v) { $('#' + v).hidden = v !== id; }); }
 
   // ---------- auth ----------
@@ -130,7 +130,7 @@
     var list = regs.filter(function (r) { return (filter === 'all' || r.status === filter) && matches(r, q); });
     $('#rows').innerHTML = list.map(function (r) {
       return '<tr><td><b>' + esc(r.ref) + '</b><br><span style="font-size:12px;color:#4A5280">' + esc(time(r.created_at)) + '</span></td><td>' + esc(r.contact_name) + '<br><span style="font-size:12px;color:#4A5280">' + esc(r.email) + '</span></td>' +
-        '<td>' + (r.package === 'group' ? 'Kumpulan 5' : 'Biasa') + '</td><td>' + r.participants.map(function (p) { return esc(p.name) + ' (' + esc(p.size) + ')'; }).join('<br>') + '</td>' +
+        '<td>' + (r.package === 'group' ? 'Pra-daftar 5' : (r.package === 'group_normal' ? 'Kumpulan 5' : 'Individu')) + '</td><td>' + r.participants.map(function (p) { return esc(p.name) + ' (' + esc(p.size) + ')'; }).join('<br>') + '</td>' +
         '<td>RM' + r.amount + '</td><td>' + esc(r.phone) + '</td><td class="st ' + r.status + '">' + STATUS[r.status] + (r.reject_reason ? '<br><span style="font-weight:400;font-size:12px">' + esc(r.reject_reason) + '</span>' : '') + '</td>' +
         '<td>' + (r.receipt_path ? '<button type="button" class="linkbtn dark" data-receipt="' + esc(r.id) + '">Resit</button>' : '') + '</td></tr>';
     }).join('') || '<tr><td colspan="8">Tiada rekod.</td></tr>';
@@ -144,7 +144,7 @@
   }
   $('#csv').addEventListener('click', function () {
     var rows = [['rujukan', 'status', 'pakej', 'jumlah_rm', 'kedudukan', 'nama', 'ic', 'saiz', 'telefon', 'emel', 'didaftar', 'resit', 'disemak_oleh', 'kit_diambil']];
-    regs.forEach(function (r) { r.participants.forEach(function (p) { rows.push([r.ref, STATUS[r.status], r.package === 'group' ? 'kumpulan' : 'biasa', r.amount, p.position, p.name, p.ic, p.size, r.phone, r.email, r.created_at, r.receipt_at || '', r.reviewed_by || '', p.collected_at || '']); }); });
+    regs.forEach(function (r) { r.participants.forEach(function (p) { rows.push([r.ref, STATUS[r.status], r.package === 'group' ? 'pra-daftar kumpulan' : (r.package === 'group_normal' ? 'kumpulan biasa' : 'individu'), r.amount, p.position, p.name, p.ic, p.size, r.phone, r.email, r.created_at, r.receipt_at || '', r.reviewed_by || '', p.collected_at || '']); }); });
     var csv = rows.map(function (row) { return row.map(function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'colourrun-pendaftaran-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
   });

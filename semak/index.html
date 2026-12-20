@@ -37,7 +37,7 @@
   var LABEL = {
     awaiting_payment: ['bad', 'Belum muat naik resit', 'Pendaftaran ini belum ada resit bayaran. Sila daftar semula di laman utama.'],
     pending: ['pending', 'Menunggu pengesahan', 'Resit anda sudah diterima. AJK sedang menyemak bayaran; e-mel pengesahan akan dihantar sebaik sahaja disahkan.'],
-    approved: ['ok', 'Disahkan', 'Pendaftaran anda disahkan. Ambil kit larian pada Sabtu, 16 Januari 2027, 7.00 pagi. Bawa IC dan no. pendaftaran.'],
+    approved: ['ok', 'Disahkan', 'Pendaftaran anda disahkan. Ambil kit larian pada Sabtu, 3 April 2027, 7.00 pagi. Bawa IC dan no. pendaftaran.'],
     rejected: ['bad', 'Bayaran tidak dapat disahkan', 'Sila hubungi ' + C.CONTACT_NAME + ' di ' + C.CONTACT_PHONE + ' (WhatsApp).']
   };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -51,7 +51,7 @@
       var L = LABEL[r.status] || LABEL.pending;
       out.innerHTML = '<div class="result"><div class="status ' + L[0] + '">' + esc(L[1]) + '</div>' +
         '<h2 class="display">' + esc(r.ref) + '</h2>' +
-        '<div>' + (r.package === 'group' ? 'Pra-daftar kumpulan · 5 orang' : 'Pendaftaran biasa · 1 orang') + ' · RM' + esc(r.amount) + '</div>' +
+        '<div>' + (r.package === 'group' ? 'Pra-daftar kumpulan · 5 orang' : (r.package === 'group_normal' ? 'Kumpulan biasa · 5 orang' : 'Individu · 1 orang')) + ' · RM' + esc(r.amount) + '</div>' +
         '<div>' + (r.people || []).map(function (p) { return esc(p.name) + ' (' + esc(p.size) + ')'; }).join('<br>') + '</div>' +
         '<p style="margin:0">' + esc(L[2]) + (r.status === 'rejected' && r.reject_reason ? '<br><b>Sebab:</b> ' + esc(r.reject_reason) : '') + '</p></div>';
     }).catch(function (x) { err.textContent = API.friendly(x); });
