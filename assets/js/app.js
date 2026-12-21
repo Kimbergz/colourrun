@@ -3,7 +3,7 @@
   var SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
   var PK = {
     single: { name: 'Individu', total: 'RM40', note: '(1 orang)', label: 'Individu · 1 orang · RM40' },
-    group_normal: { name: 'Kumpulan 5 · Biasa', total: 'RM200', note: '(5 × RM40)', label: 'Kumpulan biasa · 5 orang · RM200' },
+    group_normal: { name: 'Kumpulan 5 · Biasa', total: 'RM190', note: '(5 × RM38)', label: 'Kumpulan biasa · 5 orang · RM190' },
     group: { name: 'Pra-daftar · Kumpulan 5', total: 'RM175', note: '(5 × RM35)', label: 'Pra-daftar kumpulan · 5 orang · RM175' }
   };
   var state = { pkg: 'single', size: 'M', reg: null, form: null, groupOpen: true };
@@ -41,8 +41,11 @@
     API.stats().then(function (s) {
       $('#slotsTaken').textContent = s.taken; $('#slotsCap').textContent = s.capacity;
       state.groupOpen = s.group_open;
-      var g = $('.pkg[data-pkg="group"]');
-      if (!s.group_open) { g.disabled = true; g.querySelector('.cta').textContent = 'Pra-daftar ditutup'; if (state.pkg === 'group') pick('single'); }
+      var g = $('.pkg[data-pkg="group"]'), gn = $('.pkg[data-pkg="group_normal"]');
+      // while early bird is open, only show the pre-reg group price; once it closes, show the normal group price instead
+      g.hidden = !s.group_open; gn.hidden = !!s.group_open;
+      if (s.group_open && state.pkg === 'group_normal') pick('group');
+      if (!s.group_open && state.pkg === 'group') pick('single');
       if (s.taken >= s.capacity) { $('#submitBtn').disabled = true; $('#submitBtn').textContent = 'Slot penuh'; }
     }).catch(function () { $('#slotsTaken').textContent = '–'; });
   }
@@ -133,7 +136,7 @@
   }
   $('#dlStory').addEventListener('click', function () { window.WWA_STORY.download(state.reg.name); });
   $('#addCal').addEventListener('click', function () {
-    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HiCom ASPer22//Colour Run//MS', 'BEGIN:VEVENT', 'UID:wwa2027@kimbergz.github.io',
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HiCOM ASPer22//Colour Run//MS', 'BEGIN:VEVENT', 'UID:wwa2027@kimbergz.github.io',
       'DTSTAMP:20261204T000000Z', 'DTSTART:20270402T230000Z', 'DTEND:20270403T030000Z', 'SUMMARY:ASPer Colour Run 2027',
       'DESCRIPTION:Ambil kit 7.00 pagi. Bawa IC dan no. pendaftaran ' + (state.reg ? state.reg.ref : '') + '.', 'LOCATION:' + C.VENUE, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'asper-colour-run-2027.ics'; a.click();

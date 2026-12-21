@@ -7,6 +7,7 @@
   var MESSAGES = {
     PAKEJ_TIDAK_SAH: 'Pakej tidak sah.',
     PRA_DAFTAR_DITUTUP: 'Pra-daftar kumpulan sudah ditutup. Sila pilih Kumpulan 5 · Biasa atau Individu.',
+    KUMPULAN_BIASA_BELUM_DIBUKA: 'Pendaftaran kumpulan biasa belum dibuka. Sila pilih pra-daftar kumpulan.',
     BILANGAN_PESERTA_SALAH: 'Pakej kumpulan mesti tepat 5 orang.',
     AKUAN_DIPERLUKAN: 'Sila tandakan kedua-dua akuan.',
     HUBUNGAN_TIDAK_SAH: 'Sila semak no. telefon dan e-mel.',
@@ -42,6 +43,7 @@
     register: function (pkg, phone, email, people, health, pdpa) {
       var db = load();
       if (['single', 'group', 'group_normal'].indexOf(pkg) < 0) return fail('PAKEJ_TIDAK_SAH');
+      if (pkg === 'group_normal') return fail('KUMPULAN_BIASA_BELUM_DIBUKA');
       if ((pkg === 'single' && people.length !== 1) || (pkg !== 'single' && people.length !== 5)) return fail('BILANGAN_PESERTA_SALAH');
       if (!health || !pdpa) return fail('AKUAN_DIPERLUKAN');
       if (!phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('HUBUNGAN_TIDAK_SAH');
@@ -54,7 +56,7 @@
       if (taken(db) + people.length > 500) return fail('SLOT_PENUH');
       db.seq += 1;
       var r = { id: 'demo-' + db.seq, ref: 'WWA-' + String(db.seq).padStart(4, '0'), token: Math.random().toString(36).slice(2), package: pkg,
-        amount: pkg === 'group' ? 175 : (pkg === 'group_normal' ? 200 : 40), phone: phone, email: email, status: 'awaiting_payment', created: Date.now(),
+        amount: pkg === 'group' ? 175 : (pkg === 'group_normal' ? 190 : 40), phone: phone, email: email, status: 'awaiting_payment', created: Date.now(),
         people: people.map(function (p, i) { return { id: db.seq * 10 + i, position: i + 1, name: p.name.toUpperCase(), ic: p.ic, size: p.size, collected_at: null }; }) };
       db.regs.push(r); save(db);
       return wait({ ref: r.ref, token: r.token, amount: r.amount });

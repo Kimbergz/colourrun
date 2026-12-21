@@ -92,7 +92,7 @@ a:hover { color: var(--magenta-dark); }
 .sizes { display: flex; flex-wrap: wrap; gap: 8px; }
 .sizes button { min-width: 56px; height: 46px; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
 .sizes button[aria-pressed="true"] { background: var(--navy); color: #fff; }
-.members[hidden] { display: none; }
+.members[hidden], .pkg[hidden] { display: none; }
 .members { display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid var(--navy); padding-top: 16px; }
 .member { display: grid; grid-template-columns: 28px minmax(0, 2fr) minmax(0, 1.4fr) 84px; gap: 8px; align-items: center; }
 .member input, .member select { height: 44px; }

@@ -4,8 +4,8 @@
 window.WWA_CONFIG = {
   // From Supabase → Project Settings → API. Leave both empty to run in demo mode
   // (everything saves in your own browser only, for testing the look and flow).
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: '',   // the "anon" / "publishable" key. NEVER put the service_role / secret key here.
+  SUPABASE_URL: 'https://aznkgbbnuzxphfgyudmm.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_vHmOuIeVt5XPjxX_nWXrMA_pszQ1Spf',   // the "anon" / "publishable" key. NEVER put the service_role / secret key here.
 
   // Payment details shown on the payment step. Replace the QR file at assets/img/duitnow-qr.png.
   QR_IMAGE: 'assets/img/duitnow-qr.png',
